@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dinder OS</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px "MS Sans Serif",Tahoma,sans-serif;background:#008080;height:100vh;height:100dvh;overflow:hidden;user-select:none}
+button{font:inherit;color:#000;background:#c0c0c0;border:2px solid;border-color:#fff #404040 #404040 #fff;padding:4px 8px;cursor:pointer}
+button:active{border-color:#404040 #fff #fff #404040}
+#boot{position:fixed;inset:0;background:#000;display:flex;align-items:center;justify-content:center;z-index:999}
+#boot img{width:min(80vw,80vh);image-rendering:pixelated}
+#icons{display:flex;flex-direction:column;flex-wrap:wrap;gap:12px;padding:12px;height:calc(100% - 40px);align-content:flex-start}
+.icon{background:none;border:0;color:#fff;width:80px;text-align:center}
+.icon:active{border:0}.icon b{display:block;font-size:32px}
+.win{position:absolute;background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;width:min(340px,96vw);padding:2px}
+.bar{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(90deg,#000080,#1084d0);color:#fff;font-weight:bold;padding:3px 4px;cursor:move;touch-action:none}
+.bar button{padding:0 6px}
+.body{padding:8px}
+textarea{width:100%;height:200px;font:14px monospace;padding:4px;user-select:text}
+#task{position:fixed;left:0;right:0;bottom:0;height:40px;background:#c0c0c0;border-top:2px solid #fff;display:flex;gap:4px;align-items:center;padding:4px;z-index:500}
+#clock{margin-left:auto;border:2px solid;border-color:#404040 #fff #fff #404040;padding:4px 8px}
+#menu{position:fixed;left:2px;bottom:40px;background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;width:240px;z-index:501;padding:3px;display:flex;box-shadow:4px 4px 0 rgba(0,0,0,.35);animation:up .45s cubic-bezier(.2,.8,.2,1)}
+.side{writing-mode:vertical-rl;transform:rotate(180deg);background:linear-gradient(0deg,#000080,#1084d0);color:#fff;font:bold 20px Tahoma,sans-serif;padding:8px 4px}
+#items{flex:1}
+#menu button{display:block;width:100%;text-align:left;border:0;padding:10px}
+#menu button:hover{background:#000080;color:#fff}
+#disp{width:100%;text-align:right;font:20px monospace;padding:6px;margin-bottom:6px}
+.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.keys button{padding:10px}
+canvas{background:#fff;width:100%;touch-action:none;display:block}
+.sw{width:30px;height:30px;margin:4px 4px 0 0}
+.row{display:block;width:100%;text-align:left;margin:3px 0;padding:8px}
+.body{max-height:65vh;overflow:auto}
+.body input:not(#disp){font:inherit;padding:4px;margin:4px 4px 4px 0;user-select:text}
+h4,.body p{margin:6px 0;overflow-wrap:anywhere}
+svg{vertical-align:middle}.row svg,#menu svg{margin-right:8px}
+#icons{gap:8px}
+.win{box-shadow:4px 4px 0 rgba(0,0,0,.35);animation:up .6s cubic-bezier(.2,.8,.2,1)}
+.wide{width:min(640px,96vw)}
+.addr{display:flex;gap:4px;margin-bottom:6px}.body .addr input{flex:1;min-width:0;margin:0}
+iframe{width:100%;height:min(380px,45vh);background:#fff;border:2px solid;border-color:#404040 #fff #fff #404040}
+#icons,#task{animation:up 1s cubic-bezier(.2,.8,.2,1) both}
+#boot{transition:opacity .8s,visibility .8s}
+#boot.gone{opacity:0;visibility:hidden}
+#boot img{animation:up 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes up{from{opacity:0;transform:translateY(60px)}to{opacity:1;transform:none}}
+body{background:radial-gradient(circle at 70% 30%,#2aa5a5 0,#008080 35%,#003c46 100%)}
+body::after{content:"DINDER OS";position:fixed;right:14px;bottom:52px;font:bold italic 28px Tahoma,sans-serif;color:rgba(255,255,255,.25);pointer-events:none}
+.icon{padding:4px;text-shadow:1px 1px 2px #000;border:1px solid transparent}.icon:hover{background:rgba(0,0,128,.45);border:1px dotted #fff}
+.t,.ctl{display:flex;align-items:center;gap:4px;min-width:0}.t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctl button{width:22px;height:20px;padding:0;line-height:1;font-weight:bold}
+.win.max{left:0!important;top:0!important;width:100%;height:calc(100% - 40px);display:flex;flex-direction:column}
+.win.max .body{flex:1;max-height:none}.win.max iframe{height:calc(100% - 80px)}
+#start{display:flex;align-items:center;gap:6px}#start img{width:18px;height:18px;image-rendering:pixelated}
+#tasks{display:flex;gap:4px;flex:1;min-width:0;overflow:hidden}
+.tb{display:flex;align-items:center;gap:4px;min-width:30px;max-width:140px;flex:1;white-space:nowrap;overflow:hidden}
+#clock{margin-left:0}
+.pick{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:12px;margin:6px 0;font-weight:bold;font-size:16px;outline:1px dotted #000;outline-offset:-6px}
+.pick:hover{background:#d4d4d4}
+[hidden]{display:none!important}
+</style></head><body>
+<div id="boot"><img alt="Dinder OS" src="data:image/png;base64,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"></div>
+<div id="icons"></div>
+<div id="menu" hidden><div class="side">Dinder OS</div><div id="items"></div></div>
+<div id="task"><button id="start"><img alt="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABsAAAAdCAIAAADU74AfAAAAsUlEQVR4XtWUQQ7DMAgE2apfJI8sj6QHR67rAgkOitS5xgzglQNlpgwQiY8ja+x46kdmvi+U2Zxm3dhYXjEB9JU4HYBt/3h1606f7Om17T1HziyUmxGb3WlPqegCZ6Bqvxng4G14hbmtR7yW60aPemM9YCcZOUqGiMza+q3/wVgPWNW0ChB0C6pW7tHTNdy/mUnsamu5xrj4VsBsJ5NC5BPjSjITo47osnHSpbMe+XU13ohFMoE14JkeAAAAAElFTkSuQmCC"><b>Başlat</b></button><div id="tasks"></div><span id="clock"></span></div>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,p={})=>Object.assign(document.createElement(t),p);
+const read=k=>{try{return localStorage.getItem(k)||""}catch{return""}};
+const write=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
+let z=1,off=false;
+const K="#000",W="#fff",G="#c0c0c0",D="#808080",B="#000080",C="#1084d0",Y="#fc0",R="#d00",N="#0a0";
+const ICONS={
+ pc:[[1,1,14,10,K],[2,2,12,8,G],[3,3,10,6,C],[6,11,4,2,D],[2,13,12,2,G],[2,15,12,1,K]],
+ note:[[3,1,10,14,K],[4,2,8,12,W],[5,4,6,1,B],[5,6,6,1,B],[5,8,6,1,B],[5,10,4,1,B]],
+ calc:[[2,1,12,14,K],[3,2,10,12,G],[4,3,8,3,"#9c9"],[4,7,2,2,B],[7,7,2,2,B],[10,7,2,2,B],[4,10,2,2,B],[7,10,2,2,B],[10,10,2,2,R]],
+ paint:[[2,3,12,10,K],[3,4,10,8,"#e8c890"],[4,5,2,2,R],[7,5,2,2,N],[10,5,2,2,C],[4,8,2,2,Y],[9,8,3,3,W]],
+ info:[[1,1,14,14,K],[2,2,12,12,B],[7,4,2,2,W],[6,7,3,1,W],[7,8,2,4,W],[6,12,4,1,W]],
+ disk:[[1,4,14,8,K],[2,5,12,6,G],[3,8,7,1,D],[12,8,1,1,N]],
+ folder:[[1,3,6,2,K],[2,4,4,1,Y],[1,5,14,9,K],[2,6,12,7,Y]],
+ back:[[2,7,12,2,K],[4,5,2,6,K],[6,3,2,10,K]],
+ web:[[4,1,8,14,K],[1,4,14,8,K],[2,2,12,12,K],[4,2,8,12,C],[2,4,12,8,C],[5,3,4,3,N],[8,7,4,4,N],[3,8,3,2,N]],
+ app:[[1,2,14,12,K],[2,3,12,2,B],[2,5,12,8,G],[7,6,2,4,N],[5,8,6,2,N],[6,10,4,1,N],[4,12,8,1,K]],
+ snake:[[1,1,14,14,K],[2,2,12,12,"#020"],[3,8,7,2,N],[8,4,2,6,N],[8,4,4,2,N],[11,11,2,2,R]],
+ set:[[6,1,4,14,K],[1,6,14,4,K],[3,3,10,10,K],[4,4,8,8,G],[6,6,4,4,K]],
+ power:[[3,3,10,10,K],[4,4,8,8,R],[7,2,2,6,W]]
+};
+function icon(k,size){
+  const s=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  s.setAttribute("viewBox","0 0 16 16");s.setAttribute("width",size);s.setAttribute("height",size);s.setAttribute("shape-rendering","crispEdges");s.setAttribute("aria-hidden","true");
+  for(const[x,y,w,h,f]of ICONS[k]){const r=document.createElementNS(s.namespaceURI,"rect");for(const[a,v]of Object.entries({x,y,width:w,height:h,fill:f}))r.setAttribute(a,v);s.append(r)}
+  return s;
+}
+const pcName=()=>read("dinder-pc");
+const title=n=>n==="Bilgisayarım"&&pcName()?pcName()+" - Bilgisayarım":n;
+function computer(b){
+  b.textContent="";
+  const view=el("div"),row=(ic,t,f)=>{const r=el("button",{className:"row",onclick:f});r.append(icon(ic,20),t);return r};
+  const panel=(head,lines)=>{view.textContent="";view.append(row("back","Geri",home),el("h4",{textContent:head}),...lines.map(t=>el("p",{textContent:t})))};
+  function home(){
+    view.textContent="";
+    view.append(
+      row("disk","Yerel Disk (C:)",()=>panel("C:\\",["Klasör: Belgelerim","Klasör: Programlar (Not Defteri, Hesap Makinesi, Boya)"])),
+      row("folder","Belgelerim",()=>panel("Belgelerim",[read("dinder-not")?"notum.txt: "+read("dinder-not"):"Klasör boş. Not Defteri'ne yazdığın not burada görünür."])),
+      row("info","Sistem Özellikleri",()=>panel("Sistem",["Bilgisayar adı: "+(pcName()||"ayarlanmadı"),"İşletim sistemi: Dinder OS 0.1","Ekran: "+screen.width+" × "+screen.height,"İşlemci çekirdeği: "+(navigator.hardwareConcurrency||"bilinmiyor"),"Bellek (yaklaşık): "+(navigator.deviceMemory?navigator.deviceMemory+" GB":"bilinmiyor")])));
+  }
+  const name=el("input",{value:pcName(),maxLength:20,placeholder:"Adını yaz",ariaLabel:"Bilgisayar adı"});
+  const save=el("button",{textContent:"Adı kaydet",onclick:()=>{write("dinder-pc",name.value.trim());name.value=pcName();rename();home()}});
+  b.append(el("p",{textContent:"Bilgisayar adı:"}),name,save,el("hr"),view);home();
+}
+function rename(){
+  document.querySelectorAll("[data-label]").forEach(x=>x.textContent=title(x.dataset.label));
+}
+const WALLS=[["Klasik turkuaz","radial-gradient(circle at 70% 30%,#2aa5a5 0,#008080 35%,#003c46 100%)"],["Gece mavisi","linear-gradient(160deg,#000428,#004e92)"],["Gün batımı","linear-gradient(180deg,#2b1055 0,#d5466f 60%,#ffb347 100%)"],["Matrix","repeating-linear-gradient(0deg,#001a00 0 3px,#003300 3px 4px)"]];
+if(read("dinder-wall"))document.body.style.background=read("dinder-wall");
+const apps={
+ "Bilgisayarım":["pc",computer],
+ "İnternet":["web",b=>{
+   const bar=el("form",{className:"addr"}),a=el("input",{value:"https://www.google.com",ariaLabel:"Adres veya arama"});
+   const f=el("iframe",{title:"Sayfa",src:"https://www.google.com/webhp?igu=1&hl=tr"});f.setAttribute("sandbox","allow-scripts allow-same-origin allow-forms allow-popups");
+   bar.append(a,el("button",{textContent:"Git"}),el("button",{type:"button",textContent:"Yeni sekme",onclick:()=>window.open(f.src,"_blank","noopener")}));
+   bar.onsubmit=e=>{e.preventDefault();const v=a.value.trim();if(!v)return;
+     if(/^(https?:\/\/)?(www\.)?google\.com(\.tr)?\/?$/i.test(v))f.src="https://www.google.com/webhp?igu=1&hl=tr";else if(/^https?:\/\//i.test(v))f.src=v;else if(/^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(v))f.src="https://"+v;
+     else f.src="https://www.google.com/search?igu=1&hl=tr&q="+encodeURIComponent(v)};
+   b.append(bar,f,el("p",{textContent:"Bazı siteler burada açılmaz; Yeni sekme'ye bas."}))}],
+ "APK / EXE Aç":["app",b=>{
+   const pick=el("input",{type:"file",accept:".apk,.exe",ariaLabel:"APK veya EXE dosyası seç"}),out=el("div");
+   pick.onchange=()=>{const f=pick.files[0];out.textContent="";if(!f)return;
+     const kind=/\.apk$/i.test(f.name)?"Android uygulaması (APK)":/\.exe$/i.test(f.name)?"Windows programı (EXE)":null;
+     const lines=kind?[f.name,"Tür: "+kind,"Boyut: "+(f.size/1048576).toFixed(1)+" MB","Bu önizlemede çalıştırılamaz. Gerçek sürümde "+(kind.startsWith("Android")?"Waydroid":"Wine")+" ile açılması planlanıyor."]:["Yalnızca .apk veya .exe seç."];
+     out.append(...lines.map(t=>el("p",{textContent:t})))};
+   pick.hidden=true;const btn=el("button",{type:"button",className:"pick",onclick:()=>{pick.value="";pick.click()}});btn.append(icon("folder",32),"Dosya Seç");
+   b.append(el("p",{textContent:"Bir APK ya da EXE dosyası seç:"}),btn,pick,out)}],
+ "Yılan":["snake",b=>{
+   const n=15,c=el("canvas",{width:300,height:300}),x=c.getContext("2d"),info=el("p");let body,dir,next,food,timer,score;
+   const place=()=>{do food=[Math.random()*n|0,Math.random()*n|0];while(body.some(p=>p[0]===food[0]&&p[1]===food[1]))};
+   const draw=()=>{x.fillStyle="#021";x.fillRect(0,0,300,300);x.fillStyle="#3f3";body.forEach(p=>x.fillRect(p[0]*20+1,p[1]*20+1,18,18));x.fillStyle="#f33";x.fillRect(food[0]*20+4,food[1]*20+4,12,12)};
+   const stop=()=>{clearInterval(timer);timer=0};
+   function step(){
+     if(!c.isConnected)return stop();
+     if(!c.offsetParent)return;
+     dir=next;const h=[body[0][0]+dir[0],body[0][1]+dir[1]],eat=h[0]===food[0]&&h[1]===food[1];
+     if(h[0]<0||h[1]<0||h[0]>=n||h[1]>=n||body.slice(0,eat?body.length:-1).some(p=>p[0]===h[0]&&p[1]===h[1])){stop();info.textContent="Oyun bitti. Puan: "+score;return}
+     body.unshift(h);if(eat){score++;info.textContent="Puan: "+score;place()}else body.pop();draw()}
+   function reset(){stop();body=[[7,7],[6,7]];dir=next=[1,0];score=0;place();draw();info.textContent="Başlamak için bir yöne bas."}
+   const turn=d=>{if(d[0]===-dir[0]&&d[1]===-dir[1])return;next=d;if(!timer&&!info.textContent.startsWith("Oyun")){info.textContent="Puan: "+score;timer=setInterval(step,160)}};
+   const pad=el("div",{className:"keys"});
+   for(const[t,d]of[["Sol",[-1,0]],["Yukarı",[0,-1]],["Aşağı",[0,1]],["Sağ",[1,0]]])pad.append(el("button",{textContent:t,onclick:()=>turn(d)}));
+   b.tabIndex=0;b.onkeydown=e=>{const d={ArrowLeft:[-1,0],ArrowUp:[0,-1],ArrowDown:[0,1],ArrowRight:[1,0]}[e.key];if(d){e.preventDefault();turn(d)}};
+   b.append(c,info,pad,el("button",{textContent:"Yeniden başla",onclick:reset}));reset()}],
+ "Ayarlar":["set",b=>{
+   b.append(el("p",{textContent:"Duvar kâğıdı:"}));
+   for(const[t,v]of WALLS)b.append(el("button",{className:"pick",textContent:t,onclick:()=>{document.body.style.background=v;write("dinder-wall",v)}}))}],
+ "Not Defteri":["note",b=>{const t=el("textarea",{value:read("dinder-not"),placeholder:"Buraya yaz..."});t.oninput=()=>write("dinder-not",t.value);b.append(t)}],
+ "Hesap Makinesi":["calc",b=>{const d=el("input",{id:"disp",readOnly:true,value:"0"}),k=el("div",{className:"keys"});
+   let a=null,op=null,fresh=true;
+   const run=(x,o,y)=>o==="+"?x+y:o==="-"?x-y:o==="×"?x*y:y===0?NaN:x/y;
+   const show=n=>d.value=Number.isFinite(n)?String(+n.toFixed(8)):"Hata";
+   for(const c of "789÷456×123-C0=+")k.append(el("button",{textContent:c,onclick:()=>{
+     if(/\d/.test(c)){d.value=fresh?c:d.value+c;fresh=false}
+     else if(c==="C"){a=op=null;d.value="0";fresh=true}
+     else{const n=Number(d.value);if(op&&!fresh){show(run(a,op,n))}a=Number(d.value);op=c==="="?null:c;fresh=true}}}));
+   b.append(d,k)}],
+ "Boya":["paint",b=>{const c=el("canvas",{width:320,height:240}),x=c.getContext("2d");x.lineWidth=4;x.lineCap="round";
+   const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+   let down=false;c.onpointerdown=e=>{down=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...pos(e))};
+   c.onpointermove=e=>{if(down){x.lineTo(...pos(e));x.stroke()}};c.onpointerup=c.onpointercancel=()=>down=false;
+   b.append(c);for(const col of["#000","#f00","#0a0","#00f","#fc0","#fff"]){const s=el("button",{className:"sw",ariaLabel:col,onclick:()=>x.strokeStyle=col});s.style.background=col;b.append(s)}
+   b.append(el("button",{textContent:"Temizle",onclick:()=>x.clearRect(0,0,c.width,c.height)}))}],
+ "Hakkında":["info",b=>b.append(el("p",{textContent:"Dinder OS 0.1 — deneme sürümü (tarayıcıda çalışır)."}))]
+};
+function open_(name){
+  $("#menu").hidden=true;
+  const old=document.querySelector(`[data-app="${name}"]`);
+  if(old){old.front();return}
+  const w=el("div",{className:"win"}),bar=el("div",{className:"bar"}),body=el("div",{className:"body"});
+  w.dataset.app=name;if(name==="İnternet")w.classList.add("wide");
+  const n=document.querySelectorAll(".win").length;
+  w.style.cssText=`left:${Math.max(2,Math.min(100+n*24,innerWidth-(name==="İnternet"?644:344)))}px;top:${20+n*28}px;z-index:${++z}`;
+  const h=el("span",{textContent:title(name)});h.dataset.label=name;const tb=el("button",{className:"tb"}),tl=el("span",{textContent:title(name)});tl.dataset.label=name;tb.append(icon(apps[name][0],16),tl);
+  const front=()=>{w.hidden=false;w.style.zIndex=++z};w.front=front;
+  tb.onclick=()=>{if(w.hidden||+w.style.zIndex!==z)front();else w.hidden=true};
+  $("#tasks").append(tb);
+  const big=el("button",{textContent:"□",ariaLabel:"Büyüt",onclick:()=>w.classList.toggle("max")});
+  const ctl=el("div",{className:"ctl"});
+  ctl.append(el("button",{textContent:"_",ariaLabel:"Küçült",onclick:()=>w.hidden=true}),big,el("button",{textContent:"×",ariaLabel:"Kapat",onclick:()=>{w.remove();tb.remove()}}));
+  const t=el("div",{className:"t"});t.append(icon(apps[name][0],16),h);bar.append(t,ctl);
+  w.append(bar,body);apps[name][1](body);document.body.append(w);
+  w.addEventListener("pointerdown",()=>w.style.zIndex=++z);
+  bar.onpointerdown=e=>{if(e.target.closest("button")||w.classList.contains("max"))return;const dx=e.clientX-w.offsetLeft,dy=e.clientY-w.offsetTop;bar.setPointerCapture(e.pointerId);
+    bar.onpointermove=m=>{w.style.left=Math.max(-200,Math.min(m.clientX-dx,innerWidth-60))+"px";w.style.top=Math.max(0,Math.min(m.clientY-dy,innerHeight-70))+"px"};
+    bar.onpointerup=bar.onpointercancel=()=>bar.onpointermove=null};
+}
+for(const[name,[ic]]of Object.entries(apps)){
+  const i=el("button",{className:"icon",onclick:()=>open_(name)});const l=el("span",{textContent:title(name)});l.dataset.label=name;const pic=el("b");pic.append(icon(ic,40));i.append(pic,l);$("#icons").append(i);
+  const item=el("button",{onclick:()=>open_(name)});item.append(icon(ic,20),name);$("#items").append(item);
+}
+const quit=el("button",{onclick:()=>{$("#menu").hidden=true;$("#boot").classList.remove("gone");off=true}});quit.append(icon("power",20),"Kapat");$("#items").append(el("hr"),quit);
+$("#boot").onclick=()=>{if(off){off=false;boot()}};
+$("#start").onclick=()=>$("#menu").hidden=!$("#menu").hidden;
+const tick=()=>$("#clock").textContent=new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+tick();setInterval(tick,5000);
+function boot(){
+  $("#boot").classList.add("gone");
+  for(const x of[$("#icons"),$("#task")]){x.style.animation="none";x.offsetWidth;x.style.animation=""}
+}
+setTimeout(boot,2200);
+</script></body></html>

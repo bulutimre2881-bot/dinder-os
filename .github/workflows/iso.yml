@@ -1,0 +1,35 @@
+name: ISO
+on:
+  push:
+    branches: [main]
+    paths: ['web/**', 'iso/**', '.github/workflows/iso.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build ISO
+        run: docker run --rm --privileged -v "$PWD:/src" debian:trixie sh /src/iso/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dinder-os-iso
+          path: dinder-os.iso
+          compression-level: 0
+      - name: Boot in a virtual machine
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-system-x86 libarchive-tools imagemagick
+          sudo chmod 666 /dev/kvm
+          sh iso/test.sh
+      - name: Save the screen picture
+        run: |
+          git config user.name github-actions
+          git config user.email github-actions@users.noreply.github.com
+          git add shots/screen.png
+          git commit -m "Ekran goruntusu [skip ci]" || exit 0
+          git pull --rebase
+          git push

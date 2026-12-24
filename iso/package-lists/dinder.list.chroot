@@ -1,0 +1,10 @@
+xserver-xorg
+xinit
+x11-xserver-utils
+openbox
+chromium
+chromium-l10n
+libpam-systemd
+dbus-user-session
+network-manager
+fonts-dejavu
