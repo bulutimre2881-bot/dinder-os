@@ -2,6 +2,6 @@
 xset s off -dpms
 openbox &
 while true; do
-  chromium --kiosk --no-first-run --disable-translate --password-store=basic --lang=tr file:///opt/dinder/index.html
+  chromium --kiosk --no-first-run --disable-features=Translate,TranslateUI --password-store=basic --lang=tr file:///opt/dinder/index.html
   sleep 1
 done

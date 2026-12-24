@@ -5,7 +5,7 @@ apt-get update
 apt-get install -y live-build
 mkdir -p /tmp/build && cd /tmp/build
 lb config --distribution trixie --binary-images iso-hybrid --debian-installer none \
-  --bootappend-live "boot=live components quiet"
+  --bootappend-live "boot=live components quiet timezone=Europe/Istanbul"
 cp /src/iso/package-lists/* config/package-lists/
 cp -a /src/iso/includes.chroot/. config/includes.chroot/
 mkdir -p config/includes.chroot/opt/dinder
